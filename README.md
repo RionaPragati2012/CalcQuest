@@ -1,63 +1,46 @@
 # 🦊 CalcQuest
 > **"Level Up Your Math Skills, One Quest at a Time!"**
 
-**CalcQuest** is a 100% free, interactive Python web application designed for **Ontario Grade 1–8 students**. Aligned with the Ontario Mathematics Curriculum, CalcQuest turns math practice into a personalized adventure guided by **Pip the Fox**, complete with animated lessons, bite-sized micro-worksheets, EQAO prep quests, and a grade-adaptive AI tutor.
+**CalcQuest** is a free, interactive math learning web and mobile app (PWA) built for **Ontario Grade 1–8 students**. Aligned with the Ontario Mathematics Curriculum, CalcQuest turns daily math practice into a personalized adventure guided by **Pip the Fox**, featuring animated lessons, bite-sized micro-worksheets, EQAO prep quests, and a grade-adaptive AI tutor.
+
+🌐 **Web App:** `https://calcquest.ca` *(or `https://onrender.com`)*  
+📱 **Mobile App:** Install **CalcQuest** directly onto iPhone, iPad, or Android via *"Add to Home Screen"* / *"Install App"* for a full-screen app experience.
 
 ---
 
 ## ✨ Key Features
 
-- **Grade-Adaptive Experience (Grades 1–8):** Automatically tailors language, visuals, and difficulty to the student's grade level.
+- **Grade-Adaptive Experience (Grades 1–8):** Automatically adjusts visual themes, mascot gear, and AI language to the student's grade level.
 - **3-Level Progressive Learning Flow:**
-  1. **Home:** Clean chapter overview (+ dedicated **EQAO Prep Quest** modules for **Grades 3 & 6**).
-  2. **Chapter View:** Bite-sized parts breaking down each math strand.
+  1. **Home:** Clean list of all chapters for the student's grade (+ dedicated **EQAO Prep Quest** modules for **Grades 3 & 6**).
+  2. **Chapter View:** Bite-sized parts breaking down each Ontario math strand.
   3. **Part Workspace:** 1 interactive animated lesson with voice narration followed by progressive **Micro-Worksheets** and a Mastery Mini-Quiz.
-- **AI Tutor & "Explain My Mistake" (Powered by Gemini):** Instead of just marking answers wrong, Pip gently explains *why* a mistake happened and gives grade-appropriate hints.
+- **AI Tutor & "Explain My Mistake" (Powered by Gemini):** Gently explains *why* an answer was incorrect and offers step-by-step, grade-appropriate hints without spoiling the solution.
 - **Effort-Based Gamification:**
-  - Earn **Participation XP** for watching lessons, completing micro-worksheets, and fixing mistakes.
-  - **Adaptive Weekly Stretch Goals:** Automatically sets a slightly higher XP target (+15%) each week with a **+50 Bonus XP** reward.
+  - **Participation XP:** Earn XP for watching lessons, completing micro-worksheets, and retrying mistakes.
+  - **Adaptive Weekly Stretch Goals:** Automatically sets a slightly higher XP target (+15%) each week with a **+50 Bonus XP** reward upon completion.
   - **Pip's Costume Closet:** Unlock and equip fun costumes for Pip across all grades.
   - **Grade 3–8 Weekly Leaderboard:** Friendly weekly competition starting at Grade 3 (while Grades 1–2 focus on personal star milestones).
 
 ---
 
-## 🛠️ Tech Stack (100% Free Tier)
+## 📱 Installing CalcQuest on Your Phone or Tablet
 
-- **Backend:** Python, Flask
-- **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript, Built-in SVG Mascot & Web Speech Narration
+CalcQuest works as a **Progressive Web App (PWA)**—no app store required:
+- **iPhone / iPad (Safari):** Open the CalcQuest website → tap the **Share** icon → tap **Add to Home Screen** → name it **CalcQuest**.
+- **Android / Chromebook (Chrome):** Open the CalcQuest website → tap **Install App** (or the menu `⋮` → **Add to Home Screen**).
+
+---
+
+## 🛠️ Tech Stack
+
+- **Backend:** Python, Flask, Gunicorn
+- **Frontend & Mobile PWA:** HTML5, Tailwind CSS, JavaScript, Web App Manifest, Built-in SVG Mascot & Web Speech Narration
 - **AI Engine:** Google Gemini API (`google-genai`)
 - **Database & Hosting:** Supabase (PostgreSQL) & Render
 
 ---
 
-## 🚀 How to Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd calcquest
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure environment variables:**
-   Create a `.env` file in the root folder and add your free API key from Google AI Studio:
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   FLASK_SECRET_KEY=calcquest_secret_key
-   ```
-
-4. **Run the app:**
-   ```bash
-   python app.py
-   ```
-   Open `http://127.0.0.1:5000` in your browser!
-
----
-
 ## 🎓 Community Impact
 
-Built by an Ontario high school student as a free, accessible math and EQAO preparation tool for Grade 1–8 students across Ontario.
+Created by an Ontario high school student as a free, accessible math and EQAO preparation platform for Grade 1–8 students across Ontario.
