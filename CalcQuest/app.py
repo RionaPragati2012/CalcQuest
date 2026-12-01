@@ -7,7 +7,11 @@ from curriculum import CURRICULUM
 
 load_dotenv()
 
-app = Flask(__name__, template_folder="../Templates", static_folder="Static")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE_DIR = os.path.join(BASE_DIR, "Templates") if os.path.exists(os.path.join(BASE_DIR, "Templates")) else os.path.join(BASE_DIR, "..", "Templates")
+STATIC_DIR = os.path.join(BASE_DIR, "Static") if os.path.exists(os.path.join(BASE_DIR, "Static")) else os.path.join(BASE_DIR, "..", "Static")
+
+app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "calcquest_dev_key")
 
 XP_REWARDS = {
