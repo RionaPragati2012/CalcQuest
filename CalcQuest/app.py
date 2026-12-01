@@ -3,10 +3,11 @@ import math
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 from dotenv import load_dotenv
 from ai_tutor import ask_pip_tutor, explain_my_mistake
+from curriculum import CURRICULUM
 
 load_dotenv()
 
-app = Flask(__name__, template_folder="../Templates", static_folder="../Static")
+app = Flask(__name__, template_folder="../Templates", static_folder="Static")
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "calcquest_dev_key")
 
 XP_REWARDS = {
@@ -26,157 +27,10 @@ COSTUMES = [
     {"id": "crown", "name": "Grandmaster Crown", "xp": 700, "icon": "👑"},
 ]
 
-CURRICULUM = {
-    1: [
-        {
-            "id": "g1_c1",
-            "title": "Chapter 1: Counting & Numbers to 50",
-            "is_eqao": False,
-            "parts": [
-                {
-                    "id": "g1_c1_p1",
-                    "title": "Part 1: Counting Forward & Backward to 50",
-                    "video_slides": [
-                        "Hi! I'm Explorer Pip! Today we're counting acorns up to 50!",
-                        "When we count from 1 to 10, each number adds 1 more acorn: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10!",
-                        "After 10 come the teen numbers (11 to 20), and then groups of ten: 20, 30, 40, 50!"
-                    ],
-                    "activities": [
-                        {
-                            "id": "w1",
-                            "type": "Worksheet",
-                            "label": "Level 1: Counting 1 to 10",
-                            "xp": 15,
-                            "questions": [
-                                {"q": "What number comes right after 7?", "a": "8"},
-                                {"q": "Count the stars: ⭐ ⭐ ⭐ ⭐ ⭐. How many?", "a": "5"},
-                            ]
-                        },
-                        {
-                            "id": "w2",
-                            "type": "Worksheet",
-                            "label": "Level 2: Counting 11 to 20",
-                            "xp": 20,
-                            "questions": [
-                                {"q": "What number comes between 14 and 16?", "a": "15"},
-                                {"q": "Count backward: 20, 19, 18, ___", "a": "17"},
-                            ]
-                        },
-                        {
-                            "id": "w3",
-                            "type": "Worksheet",
-                            "label": "Level 3: Counting 21 to 50",
-                            "xp": 25,
-                            "questions": [
-                                {"q": "What number comes right after 39?", "a": "40"},
-                                {"q": "Fill in the missing number: 47, 48, ___, 50", "a": "49"},
-                            ]
-                        },
-                        {
-                            "id": "q1",
-                            "type": "Quiz",
-                            "label": "Part 1 Mastery Mini-Quiz",
-                            "xp": 30,
-                            "questions": [
-                                {"q": "Which number is bigger: 28 or 42?", "a": "42"},
-                                {"q": "What is 1 less than 30?", "a": "29"},
-                            ]
-                        }
-                    ]
-                }
-            ]
-        },
-        {"id": "g1_c2", "title": "Chapter 2: Addition & Subtraction Adventures", "is_eqao": False, "parts": []},
-        {"id": "g1_c3", "title": "Chapter 3: Patterns & Secret Rules", "is_eqao": False, "parts": []},
-        {"id": "g1_c4", "title": "Chapter 4: Shapes, Measurement & Time", "is_eqao": False, "parts": []},
-        {"id": "g1_c5", "title": "Chapter 5: Data & Canadian Coins", "is_eqao": False, "parts": []},
-    ],
-    3: [
-        {
-            "id": "g3_c1",
-            "title": "Chapter 1: Numbers to 1,000 & Fractions",
-            "is_eqao": False,
-            "parts": [
-                {
-                    "id": "g3_c1_p1",
-                    "title": "Part 1: Place Value & Rounding to 1,000",
-                    "video_slides": [
-                        "Welcome Ranger! Let's break down 3-digit numbers into Hundreds, Tens, and Ones.",
-                        "In the number 472, the 4 means 400, the 7 means 70, and the 2 means 2 ones!",
-                        "To round to the nearest ten, look at the ones digit: 5 or more rounds UP, 4 or less rounds DOWN."
-                    ],
-                    "activities": [
-                        {
-                            "id": "w1",
-                            "type": "Worksheet",
-                            "label": "Level 1: Hundreds, Tens & Ones",
-                            "xp": 15,
-                            "questions": [
-                                {"q": "What is the value of the digit 6 in 645?", "a": "600"},
-                                {"q": "Write 300 + 40 + 9 as one number.", "a": "349"},
-                            ]
-                        },
-                        {
-                            "id": "q1",
-                            "type": "Quiz",
-                            "label": "Part 1 Mastery Mini-Quiz",
-                            "xp": 30,
-                            "questions": [
-                                {"q": "Round 268 to the nearest ten.", "a": "270"},
-                            ]
-                        }
-                    ]
-                }
-            ]
-        },
-        {"id": "g3_c2", "title": "Chapter 2: Multi-Digit Operations & Multiplication", "is_eqao": False, "parts": []},
-        {"id": "g3_c3", "title": "Chapter 3: Algebra & Grid Coding", "is_eqao": False, "parts": []},
-        {"id": "g3_c4", "title": "Chapter 4: Area, Perimeter & Mass", "is_eqao": False, "parts": []},
-        {"id": "g3_c5", "title": "Chapter 5: Data Literacy & Financial Decisions", "is_eqao": False, "parts": []},
-        {
-            "id": "g3_eqao",
-            "title": "EQAO Prep Quest: Grade 3 Provincial Mission",
-            "is_eqao": True,
-            "parts": [
-                {
-                    "id": "g3_eqao_p1",
-                    "title": "EQAO Part 1: Multi-Step Word Problems",
-                    "video_slides": [
-                        "Ready for the Grade 3 EQAO Quest? Read every word problem twice and underline the numbers!",
-                        "Break big questions into two small steps so you never get tricked."
-                    ],
-                    "activities": [
-                        {
-                            "id": "eqao_w1",
-                            "type": "EQAO Practice",
-                            "label": "EQAO Warm-Up Challenge",
-                            "xp": 35,
-                            "questions": [
-                                {"q": "Sam has 3 packs of 6 stickers. He gives 4 stickers to a friend. How many stickers are left?", "a": "14"},
-                            ]
-                        }
-                    ]
-                }
-            ]
-        }
-    ]
-}
-
 USERS = {}
 
 def get_default_chapters(grade: int):
-    if grade in CURRICULUM:
-        return CURRICULUM[grade]
-    base = [
-        {"id": f"g{grade}_c1", "title": f"Chapter 1: Number Sense & Operations (Grade {grade})", "is_eqao": False, "parts": []},
-        {"id": f"g{grade}_c2", "title": f"Chapter 2: Fractions, Decimals & Percents (Grade {grade})", "is_eqao": False, "parts": []},
-        {"id": f"g{grade}_c3", "title": f"Chapter 3: Algebra & Coding Patterns (Grade {grade})", "is_eqao": False, "parts": []},
-        {"id": f"g{grade}_c4", "title": f"Chapter 4: Spatial Sense & Geometry (Grade {grade})", "is_eqao": False, "parts": []},
-        {"id": f"g{grade}_c5", "title": f"Chapter 5: Data & Financial Literacy (Grade {grade})", "is_eqao": False, "parts": []},
-    ]
-    if grade == 6:
-        base.append({"id": "g6_eqao", "title": "EQAO Prep Quest: Grade 6 Provincial Mission", "is_eqao": True, "parts": []})
-    return base
+    return CURRICULUM.get(grade, CURRICULUM[1])
 
 def calculate_next_goal(last_week_xp: int) -> int:
     if last_week_xp < 50:
@@ -227,3 +81,107 @@ def dashboard():
     user = USERS.get(session.get("user_email"))
     if not user:
         return redirect(url_for("login"))
+
+    chapters = get_default_chapters(user["grade"])
+    grade_leaderboard = sorted(
+        [u for u in USERS.values() if u["grade"] == user["grade"]],
+        key=lambda x: x["weekly_xp"],
+        reverse=True,
+    )
+    return render_template(
+        "dashboard.html",
+        user=user,
+        chapters=chapters,
+        costumes=COSTUMES,
+        leaderboard=grade_leaderboard,
+    )
+
+@app.route("/chapter/<chapter_id>")
+def view_chapter(chapter_id):
+    user = USERS.get(session.get("user_email"))
+    if not user:
+        return redirect(url_for("login"))
+
+    chapters = get_default_chapters(user["grade"])
+    chapter = next((c for c in chapters if c["id"] == chapter_id), None)
+    return render_template("chapter.html", user=user, chapter=chapter)
+
+@app.route("/part/<chapter_id>/<part_id>")
+def view_part(chapter_id, part_id):
+    user = USERS.get(session.get("user_email"))
+    if not user:
+        return redirect(url_for("login"))
+
+    chapters = get_default_chapters(user["grade"])
+    chapter = next((c for c in chapters if c["id"] == chapter_id), None)
+    part = next((p for p in chapter["parts"] if p["id"] == part_id), None) if chapter else None
+    return render_template("part.html", user=user, chapter=chapter, part=part)
+
+@app.route("/api/award_xp", methods=["POST"])
+def api_award_xp():
+    user = USERS.get(session.get("user_email"))
+    if not user:
+        return jsonify({"error": "Not logged in"}), 401
+
+    data = request.json
+    xp = int(data.get("xp", 15))
+    activity_id = data.get("activity_id")
+
+    if activity_id and activity_id not in user["completed_activities"]:
+        user["completed_activities"].append(activity_id)
+
+    user["weekly_xp"] += xp
+    user["total_xp"] += xp
+    user["next_week_goal"] = calculate_next_goal(user["weekly_xp"])
+
+    bonus_unlocked = False
+    if not user["goal_bonus_claimed"] and user["weekly_xp"] >= user["weekly_goal"]:
+        user["goal_bonus_claimed"] = True
+        user["total_xp"] += XP_REWARDS["weekly_goal_bonus"]
+        bonus_unlocked = True
+
+    return jsonify({
+        "total_xp": user["total_xp"],
+        "weekly_xp": user["weekly_xp"],
+        "weekly_goal": user["weekly_goal"],
+        "bonus_unlocked": bonus_unlocked,
+    })
+
+@app.route("/api/equip_costume", methods=["POST"])
+def api_equip_costume():
+    user = USERS.get(session.get("user_email"))
+    if not user:
+        return jsonify({"error": "Not logged in"}), 401
+    user["equipped_costume"] = request.json.get("costume_id", "scarf")
+    return jsonify({"equipped": user["equipped_costume"]})
+
+@app.route("/api/ai_tutor", methods=["POST"])
+def api_ai_tutor():
+    user = USERS.get(session.get("user_email"))
+    grade = user["grade"] if user else 3
+    data = request.json
+    reply = ask_pip_tutor(grade, data.get("question", ""), data.get("topic", "Math"))
+    return jsonify({"reply": reply})
+
+@app.route("/api/explain_mistake", methods=["POST"])
+def api_explain_mistake():
+    user = USERS.get(session.get("user_email"))
+    grade = user["grade"] if user else 3
+    if user:
+        user["mistakes_fixed"] += 1
+    data = request.json
+    explanation = explain_my_mistake(
+        grade,
+        data.get("question", ""),
+        data.get("wrong_answer", ""),
+        data.get("correct_answer", ""),
+    )
+    return jsonify({"explanation": explanation})
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+if __name__ == "__main__":
+    app.run(debug=True)
