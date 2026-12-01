@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CalcQuest | Grade {{ user.grade }}</title>
   <link rel="manifest" href="/manifest.json" />
-  <script src="https://tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen {% if user.grade <= 2 %}bg-amber-50 text-slate-800{% elif user.grade <= 6 %}bg-emerald-50 text-slate-800{% else %}bg-slate-900 text-slate-100{% endif %}">
 
@@ -97,7 +97,6 @@
 
     <!-- TAB 3: LEADERBOARD & PIP'S COSTUME CLOSET -->
     <section id="tab-leaderboard" class="hidden space-y-6 text-slate-800">
-      <!-- PIP'S COSTUME CLOSET -->
       <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-200">
         <div class="flex flex-col sm:flex-row items-center gap-6">
           <div class="text-center bg-purple-50 p-5 rounded-3xl border-2 border-purple-200 min-w-[160px]">
@@ -127,7 +126,6 @@
         </div>
       </div>
 
-      <!-- GRADE 3-8 WEEKLY LEADERBOARD (HIDDEN FOR GRADES 1-2) -->
       {% if user.grade < 3 %}
         <div class="bg-amber-100 border-2 border-amber-300 rounded-3xl p-6 text-center">
           <div class="text-4xl mb-2">⭐</div>
@@ -164,3 +162,7 @@
       document.getElementById('tab-btn-' + tab).classList.add('border-orange-500', 'text-orange-600');
       document.getElementById('tab-btn-' + tab).classList.remove('border-transparent', 'text-slate-500');
     }
+
+    async function equipCostume(id, icon, unlocked) {
+      if (!unlocked) return;
+      document.getElementById('equipped-badge').innerText = icon;
