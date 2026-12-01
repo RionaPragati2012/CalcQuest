@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+API_KEY = os.getenv("GEMINI_API_KEY", "")
+HAS_REAL_KEY = bool(API_KEY and API_KEY != "pending_key")
+client = genai.Client(api_key=API_KEY) if HAS_REAL_KEY else None
 
 def get_grade_persona(grade: int) -> str:
     if grade <= 2:
@@ -23,7 +25,41 @@ def get_grade_persona(grade: int) -> str:
             "Keep your tone respectful, concise, and clear—never babyish—focusing on algebraic reasoning and problem-solving steps."
         )
 
+def smart_fallback_tutor(grade: int, question: str, topic: str) -> str:
+    if grade <= 2:
+        return (
+            f"🦊 Explorer Pip says: Great question about {topic}! "
+            "Try counting on your fingers or drawing little stars for each number, then check your count one more time! ⭐"
+        )
+    elif grade <= 5:
+        return (
+            f"🦊 Ranger Pip says: Good thinking! For {topic}, break the problem into two smaller steps: "
+            "first underline the numbers you need, then check whether you are putting groups together (+ / ×) or taking away (- / ÷)."
+        )
+    else:
+        return (
+            f"🦊 Tech Pip says: Let's break down this {topic} problem step by step: "
+            "1) Identify what variable or value you're solving for, 2) Write down the formula or operation first, and 3) Double-check your signs and units."
+        )
+
+def smart_fallback_mistake(grade: int, question: str, wrong_answer: str, correct_answer: str) -> str:
+    if grade <= 2:
+        return (
+            f"Nice try putting {wrong_answer}! 🦊 Look closely at the numbers again—count forward or backward one step at a time from the starting number and give it another try!"
+        )
+    elif grade <= 5:
+        return (
+            f"Good effort with {wrong_answer}! 🦊 Double-check your place value (ones, tens, hundreds) and re-read the question carefully to make sure you didn't miss a step."
+        )
+    else:
+        return (
+            f"Close try with {wrong_answer}! 🦊 Check your order of operations (BEDMAS), signs, and rounding—walk through each line of your calculation to spot where it shifted."
+        )
+
 def ask_pip_tutor(grade: int, student_question: str, current_topic: str = "Math") -> str:
+    if not HAS_REAL_KEY:
+        return smart_fallback_tutor(grade, student_question, current_topic)
+
     persona = get_grade_persona(grade)
     prompt = (
         f"{persona}\n"
@@ -38,9 +74,12 @@ def ask_pip_tutor(grade: int, student_question: str, current_topic: str = "Math"
         )
         return response.text
     except Exception:
-        return "Pip's AI radio is connecting! Make sure GEMINI_API_KEY is added in Render Environment Variables."
+        return smart_fallback_tutor(grade, student_question, current_topic)
 
 def explain_my_mistake(grade: int, question: str, wrong_answer: str, correct_answer: str) -> str:
+    if not HAS_REAL_KEY:
+        return smart_fallback_mistake(grade, question, wrong_answer, correct_answer)
+
     persona = get_grade_persona(grade)
     prompt = (
         f"{persona}\n"
@@ -59,4 +98,4 @@ def explain_my_mistake(grade: int, question: str, wrong_answer: str, correct_ans
         )
         return response.text
     except Exception:
-        return "Pip couldn't reach his AI notebook right now—double-check each step and try again!"
+        return smart_fallback_mistake(grade, question, wrong_answer, correct_answer)
