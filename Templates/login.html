@@ -1,1 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcQuest | Level Up Your Math Skills!</title>
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-orange-100 via-amber-50 to-sky-100 flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 border-4 border-orange-300">
+    <div class="text-center mb-6">
+      <div class="text-6xl mb-2">🦊</div>
+      <h1 class="text-3xl font-extrabold text-orange-600">CalcQuest</h1>
+      <p class="text-sm font-semibold text-slate-600 mt-1">"Level Up Your Math Skills, One Quest at a Time!"</p>
+    </div>
 
+    {% if error %}
+      <div class="bg-red-100 text-red-700 p-3 rounded-xl text-sm font-semibold mb-4 text-center">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="block text-sm font-bold text-slate-700">First Name</label>
+        <input type="text" name="first_name" required placeholder="e.g., Maya" class="w-full mt-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-orange-400 outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700">Gmail Address (School or Personal)</label>
+        <input type="email" name="email" required placeholder="maya@gmail.com" class="w-full mt-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-orange-400 outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-bold text-slate-700">Year of Birth</label>
+          <input type="number" name="birth_year" min="2010" max="2021" required placeholder="2016" class="w-full mt-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-orange-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700">Your Grade</label>
+          <select name="grade" required class="w-full mt-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-orange-400 outline-none bg-white">
+            {% for g in range(1, 9) %}
+              <option value="{{ g }}">Grade {{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700">4-Digit Secret PIN</label>
+        <input type="password" name="pin" maxlength="4" pattern="\d{4}" required placeholder="1234" class="w-full mt-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-orange-400 outline-none tracking-widest text-center font-bold" />
+      </div>
+
+      <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-2xl shadow-md transition text-lg">
+        Start My Math Quest 🚀
+      </button>
+    </form>
+  </div>
+</body>
+</html>
