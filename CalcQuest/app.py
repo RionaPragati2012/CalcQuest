@@ -6,7 +6,7 @@ from ai_tutor import ask_pip_tutor, explain_my_mistake
 
 load_dotenv()
 
-app = Flask(__name__, template_folder="../Templates", static_folder="../static")
+app = Flask(__name__, template_folder="../Templates", static_folder="../Static")
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "calcquest_dev_key")
 
 XP_REWARDS = {
