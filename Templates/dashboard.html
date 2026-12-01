@@ -1,1 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcQuest | Grade {{ user.grade }}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="min-h-screen {% if user.grade <= 2 %}bg-amber-50 text-slate-800{% elif user.grade <= 6 %}bg-emerald-50 text-slate-800{% else %}bg-slate-900 text-slate-100{% endif %}">
 
+  <!-- TOP HEADER -->
+  <header class="bg-orange-500 text-white shadow-md px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-3xl">🦊</span>
+        <div>
+          <h1 class="font-extrabold text-xl leading-none">CalcQuest</h1>
+          <p class="text-xs text-orange-100">Level Up Your Math Skills, One Quest at a Time!</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">Grade {{ user.grade }}</span>
+        <span class="bg-yellow-300 text-slate-900 px-3 py-1 rounded-full text-sm font-extrabold" id="header-xp">⚡ {{ user.total_xp }} XP</span>
+        <a href="/logout" class="text-xs underline hover:text-orange-200">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-TAB NAVIGATION BAR -->
+  <nav class="bg-white shadow-sm border-b sticky top-0 z-10 text-slate-800">
+    <div class="max-w-5xl mx-auto grid grid-cols-3 text-center font-bold text-sm sm:text-base">
+      <button onclick="switchTab('home')" id="tab-btn-home" class="py-3.5 border-b-4 border-orange-500 text-orange-600">🏠 Home</button>
+      <button onclick="switchTab('goals')" id="tab-btn-goals" class="py-3.5 border-b-4 border-transparent text-slate-500 hover:text-orange-500">🎯 Weekly Goals & Reports</button>
+      <button onclick="switchTab('leaderboard')" id="tab-btn-leaderboard" class="py-3.5 border-b-4 border-transparent text-slate-500 hover:text-orange-500">🏆 Leaderboard</button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto p-4 sm:p-6">
+
+    <!-- TAB 1: HOME (PURE CHAPTER LIST) -->
+    <section id="tab-home" class="space-y-4">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-4xl">🦊</span>
+        <h2 class="text-2xl font-extrabold">Welcome back, {{ user.first_name }}! Choose a Chapter:</h2>
+      </div>
+
+      {% for chapter in chapters %}
+        <a href="/chapter/{{ chapter.id }}" class="block p-5 rounded-2xl shadow-md transition transform hover:-translate-y-0.5 {% if chapter.is_eqao %}bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 border-2 border-amber-600{% elif user.grade >= 7 %}bg-slate-800 hover:bg-slate-750 border border-cyan-500/40{% else %}bg-white hover:bg-orange-50 border-2 border-slate-200 text-slate-800{% endif %}">
+          <div class="flex items-center justify-between">
+            <div>
+              {% if chapter.is_eqao %}
+                <span class="text-xs font-extrabold uppercase tracking-wider bg-slate-900 text-amber-300 px-2.5 py-0.5 rounded-full">★ Provincial Mission</span>
+              {% endif %}
+              <h3 class="text-lg sm:text-xl font-extrabold mt-1">{{ chapter.title }}</h3>
+            </div>
+            <span class="text-2xl font-black">➔</span>
+          </div>
+        </a>
+      {% endfor %}
+    </section>
+
+    <!-- TAB 2: WEEKLY GOALS & REPORTS -->
+    <section id="tab-goals" class="hidden space-y-6 text-slate-800">
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-orange-200">
+        <h2 class="text-2xl font-extrabold text-orange-600 mb-2">🎯 This Week's Adaptive Quest Goal</h2>
+        <p class="text-sm text-slate-600 mb-4">Because you earned <strong>{{ user.last_week_xp }} XP</strong> last week, Pip raised your goal slightly to <strong>{{ user.weekly_goal }} XP</strong>! Reach it to unlock a <strong>+50 Bonus XP</strong> chest.</p>
+
+        {% set pct = [100, ((user.weekly_xp / user.weekly_goal) * 100) | int] | min %}
+        <div class="w-full bg-slate-200 rounded-full h-6 overflow-hidden mb-2">
+          <div class="bg-gradient-to-r from-orange-400 to-amber-500 h-6 rounded-full transition-all" style="width: {{ pct }}%"></div>
+        </div>
+        <div class="flex justify-between text-sm font-bold">
+          <span>Progress: {{ user.weekly_xp }} / {{ user.weekly_goal }} XP ({{ pct }}%)</span>
+          <span>{% if user.goal_bonus_claimed %}🎉 +50 Bonus XP Claimed!{% else %}🎁 +50 Bonus XP Waiting{% endif %}</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-200">
+        <h2 class="text-2xl font-extrabold text-sky-700 mb-4">📊 In-App Student Performance Report</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+          <div class="bg-sky-50 p-4 rounded-2xl">
+            <div class="text-3xl font-black text-sky-600">{{ user.completed_activities | length }}</div>
+            <div class="text-xs font-bold text-slate-600 uppercase mt-1">Lessons & Worksheets Done</div>
+          </div>
+          <div class="bg-emerald-50 p-4 rounded-2xl">
+            <div class="text-3xl font-black text-emerald-600">{{ user.mistakes_fixed }}</div>
+            <div class="text-xs font-bold text-slate-600 uppercase mt-1">Mistakes Learned From</div>
+          </div>
+          <div class="bg-purple-50 p-4 rounded-2xl">
+            <div class="text-3xl font-black text-purple-600">{{ user.next_week_goal }} XP</div>
+            <div class="text-xs font-bold text-slate-600 uppercase mt-1">Next Week's Stretch Target</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEADERBOARD & PIP'S COSTUME CLOSET -->
+    <section id="tab-leaderboard" class="hidden space-y-6 text-slate-800">
+      <!-- PIP'S COSTUME CLOSET -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-200">
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="text-center bg-purple-50 p-5 rounded-3xl border-2 border-purple-200 min-w-[160px]">
+            <div class="text-6xl">🦊</div>
+            <div id="equipped-badge" class="text-3xl -mt-3">
+              {% for c in costumes %}{% if c.id == user.equipped_costume %}{{ c.icon }}{% endif %}{% endfor %}
+            </div>
+            <p class="font-extrabold text-purple-800 mt-2">Pip the Fox</p>
+            <p class="text-xs font-bold text-slate-500">Total: {{ user.total_xp }} XP</p>
+          </div>
+
+          <div class="flex-1">
+            <h2 class="text-xl font-extrabold text-purple-700 mb-1">👕 Pip's Costume Closet</h2>
+            <p class="text-xs text-slate-500 mb-3">Earn Participation XP to unlock new costumes for Pip!</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {% for c in costumes %}
+                {% set unlocked = user.total_xp >= c.xp %}
+                <button onclick="equipCostume('{{ c.id }}', '{{ c.icon }}', {{ 'true' if unlocked else 'false' }})"
+                  class="p-3 rounded-xl border-2 text-left transition {% if unlocked %}border-purple-400 bg-purple-50 hover:bg-purple-100{% else %}border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed{% endif %}">
+                  <div class="text-2xl">{{ c.icon if unlocked else '🔒' }}</div>
+                  <div class="text-xs font-extrabold mt-1">{{ c.name }}</div>
+                  <div class="text-[11px] font-bold text-slate-500">{{ 'Unlocked!' if unlocked else c.xp ~ ' XP' }}</div>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRADE 3-8 WEEKLY LEADERBOARD (HIDDEN FOR GRADES 1-2) -->
+      {% if user.grade < 3 %}
+        <div class="bg-amber-100 border-2 border-amber-300 rounded-3xl p-6 text-center">
+          <div class="text-4xl mb-2">⭐</div>
+          <h3 class="text-xl font-extrabold text-amber-900">Grade {{ user.grade }} Star Collection Mode</h3>
+          <p class="text-sm text-amber-800 mt-1">In Grades 1 & 2, focus on dressing up Pip and hitting your personal weekly goals! Grade Leaderboards unlock in Grade 3.</p>
+        </div>
+      {% else %}
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-300">
+          <h2 class="text-xl font-extrabold text-amber-700 mb-3">🏆 Grade {{ user.grade }} Weekly Effort Leaderboard</h2>
+          <div class="space-y-2">
+            {% for entry in leaderboard %}
+              <div class="flex items-center justify-between p-3 rounded-xl {% if entry.email == user.email %}bg-amber-100 border-2 border-amber-400 font-extrabold{% else %}bg-slate-50{% endif %}">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center text-sm">{{ loop.index }}</span>
+                  <span>{{ entry.nickname }} {% if entry.email == user.email %}(You){% endif %}</span>
+                </div>
+                <span class="font-extrabold text-orange-600">{{ entry.weekly_xp }} XP</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    function switchTab(tab) {
+      ['home', 'goals', 'leaderboard'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('tab-btn-' + t).classList.remove('border-orange-500', 'text-orange-600');
+        document.getElementById('tab-btn-' + t).classList.add('border-transparent', 'text-slate-500');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('tab-btn-' + tab).classList.add('border-orange-500', 'text-orange-600');
+      document.getElementById('tab-btn-' + tab).classList.remove('border-transparent', 'text-slate-500');
+    }
