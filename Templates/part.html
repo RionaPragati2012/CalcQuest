@@ -1,1 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ part.title }} | CalcQuest</title>
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 pb-24">
+  <header class="bg-orange-500 text-white p-4 shadow">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <a href="/chapter/{{ chapter.id }}" class="font-bold bg-white/20 px-3 py-1.5 rounded-xl">← Back to Parts</a>
+      <span class="font-extrabold">⚡ {{ user.total_xp }} XP</span>
+    </div>
+  </header>
 
+  <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+    <h1 class="text-2xl font-extrabold">{{ part.title }}</h1>
+
+    <!-- 1. INTERACTIVE ANIMATED LESSON PLAYER WITH VOICE NARRATION -->
+    <div class="bg-gradient-to-br from-sky-600 to-indigo-700 text-white rounded-3xl p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-extrabold uppercase bg-white/20 px-3 py-1 rounded-full">🎬 Step 1: Animated Lesson (+15 XP)</span>
+        <button onclick="speakSlide()" class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1.5 rounded-full">🔊 Read Aloud</button>
+      </div>
+
+      <div class="flex items-center gap-4 my-4 bg-white/10 p-5 rounded-2xl min-h-[110px]">
+        <div class="text-5xl animate-bounce">🦊</div>
+        <p id="slide-text" class="text-lg sm:text-xl font-bold leading-snug">{{ part.video_slides[0] }}</p>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <button onclick="prevSlide()" class="bg-white/20 px-4 py-2 rounded-xl font-bold text-sm">◀ Prev</button>
+        <span id="slide-counter" class="text-sm font-bold">Slide 1 / {{ part.video_slides | length }}</span>
+        <button onclick="nextSlide()" class="bg-amber-400 text-slate-900 px-4 py-2 rounded-xl font-extrabold text-sm">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- 2. PROGRESSIVE MICRO-WORKSHEETS & QUIZ -->
+    <div class="space-y-4">
+      <h2 class="text-xl font-extrabold">📝 Step 2: Progressive Micro-Worksheets & Quiz</h2>
+
+      {% for act in part.activities %}
+        {% set act_idx = loop.index0 %}
+        <div class="bg-white rounded-2xl p-5 shadow border-2 border-slate-200">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-extrabold text-lg text-orange-600">{{ act.label }}</h3>
+            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">+{{ act.xp }} XP</span>
+          </div>
+
+          <div class="space-y-4">
+            {% for item in act.questions %}
+              {% set q_id = act.id ~ '_' ~ loop.index0 %}
+              <div class="p-3 bg-slate-50 rounded-xl border">
+                <p class="font-bold mb-2">{{ loop.iteration }}. {{ item.q }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <input type="text" id="ans-{{ q_id }}" placeholder="Your answer..." class="px-3 py-2 rounded-xl border-2 border-slate-300 outline-none focus:border-orange-400" />
+                  <button onclick="checkAnswer('{{ q_id }}', '{{ item.q | replace("'", "\\'") }}', '{{ item.a }}', '{{ act.id }}', {{ act.xp }})"
+                    class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl">Check</button>
+                  <button id="mistake-btn-{{ q_id }}" onclick="explainMistake('{{ q_id }}', '{{ item.q | replace("'", "\\'") }}', '{{ item.a }}')"
+                    class="hidden bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2 rounded-xl">🦊 Explain My Mistake</button>
+                </div>
+                <div id="feedback-{{ q_id }}" class="mt-2 text-sm font-bold"></div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <!-- FLOATING AI TUTOR CHAT -->
+  <div class="fixed bottom-4 right-4 z-20">
+    <button onclick="toggleTutor()" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-5 py-3 rounded-full shadow-xl flex items-center gap-2">
+      🦊 Ask Pip AI Tutor
+    </button>
+    <div id="tutor-box" class="hidden mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border-2 border-orange-400 p-4">
+      <div class="flex justify-between items-center border-b pb-2 mb-2">
+        <span class="font-extrabold text-orange-600">🦊 Pip's AI Math Tutor</span>
+        <button onclick="toggleTutor()" class="text-slate-400 font-bold">✕</button>
+      </div>
+      <div id="tutor-reply" class="text-sm text-slate-700 bg-orange-50 p-3 rounded-xl mb-3 max-h-48 overflow-y-auto">
+        Hi {{ user.first_name }}! Ask me any math question about {{ part.title }}!
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="tutor-input" placeholder="Ask a question..." class="flex-1 px-3 py-2 text-sm border rounded-xl outline-none" />
+        <button onclick="askTutor()" class="bg-orange-500 text-white font-bold px-3 py-2 rounded-xl text-sm">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = {{ part.video_slides | tojson }};
+    let currentSlide = 0;
+    let videoRewarded = false;
+
+    function renderSlide() {
+      document.getElementById('slide-text').innerText = slides[currentSlide];
+      document.getElementById('slide-counter').innerText = `Slide ${currentSlide + 1} / ${slides.length}`;
+      if (currentSlide === slides.length - 1 && !videoRewarded) {
+        videoRewarded = true;
+        awardXP('{{ part.id }}_video', 15);
+      }
+    }
+    function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; renderSlide(); } }
+    function prevSlide() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
+    function speakSlide() {
+      const msg = new SpeechSynthesisUtterance(slides[currentSlide]);
+      window.speechSynthesis.speak(msg);
+    }
+
+    async function awardXP(activityId, xp) {
+      await fetch('/api/award_xp', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({activity_id: activityId, xp: xp})
+      });
+    }
+
+    function checkAnswer(qId, question, correct, actId, xp) {
+      const userAns = document.getElementById('ans-' + qId).value.trim();
+      const fb = document.getElementById('feedback-' + qId);
+      const mistakeBtn = document.getElementById('mistake-btn-' + qId);
+
+      if (userAns.toLowerCase() === correct.toLowerCase()) {
+        fb.className = "mt-2 text-sm font-bold text-emerald-600";
+        fb.innerText = `🎉 Awesome job! Correct! (+${xp} XP earned)`;
+        mistakeBtn.classList.add('hidden');
+        awardXP(actId, xp);
+      } else {
+        fb.className = "mt-2 text-sm font-bold text-red-600";
+        fb.innerText = "Not quite! Try again or click 'Explain My Mistake' for a hint from Pip.";
+        mistakeBtn.classList.remove('hidden');
+      }
+    }
+
+    async function explainMistake(qId, question, correct) {
+      const wrong = document.getElementById('ans-' + qId).value.trim();
+      const fb = document.getElementById('feedback-' + qId);
+      fb.className = "mt-2 text-sm font-semibold text-purple-800 bg-purple-50 p-3 rounded-xl";
+      fb.innerText = "🦊 Pip is looking at your answer...";
+
+      const res = await fetch('/api/explain_mistake', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question: question, wrong_answer: wrong, correct_answer: correct})
+      });
+      const data = await res.json();
+      fb.innerText = "🦊 Pip says: " + data.explanation;
+    }
+
+    function toggleTutor() { document.getElementById('tutor-box').classList.toggle('hidden'); }
+
+    async function askTutor() {
+      const input = document.getElementById('tutor-input');
+      const replyBox = document.getElementById('tutor-reply');
+      const q = input.value.trim();
+      if (!q) return;
+      replyBox.innerText = "🦊 Pip is thinking...";
+      input.value = "";
+
+      const res = await fetch('/api/ai_tutor', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question: q, topic: "{{ part.title }}"})
+      });
+      const data = await res.json();
+      replyBox.innerText = data.reply;
+    }
+  </script>
+</body>
+</html>
