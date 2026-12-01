@@ -1,1 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ chapter.title }} | CalcQuest</title>
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="bg-orange-500 text-white p-4 shadow">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <a href="/dashboard" class="font-bold bg-white/20 px-3 py-1.5 rounded-xl hover:bg-white/30">← Back to Chapters</a>
+      <span class="font-extrabold">Grade {{ user.grade }}</span>
+    </div>
+  </header>
 
+  <main class="max-w-4xl mx-auto p-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-6">{{ chapter.title }}</h1>
+
+    {% if chapter.parts %}
+      <div class="space-y-4">
+        {% for part in chapter.parts %}
+          <a href="/part/{{ chapter.id }}/{{ part.id }}" class="block bg-white p-5 rounded-2xl shadow-md border-2 border-slate-200 hover:border-orange-400 transition">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase text-orange-600">1 Animated Lesson + {{ part.activities | length }} Micro-Quests</span>
+                <h2 class="text-xl font-extrabold mt-1">{{ part.title }}</h2>
+              </div>
+              <span class="text-2xl font-black text-orange-500">Start ➔</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white p-8 rounded-3xl text-center border-2 border-dashed border-slate-300">
+        <div class="text-5xl mb-3">🦊🚧</div>
+        <h2 class="text-xl font-extrabold">Pip is building the quests for this chapter!</h2>
+        <p class="text-sm text-slate-600 mt-1">Try <strong>Chapter 1</strong> in Grade 1 or Grade 3 to test the full interactive video, micro-worksheets, and AI tutor.</p>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>
